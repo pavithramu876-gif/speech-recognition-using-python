@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Speech to Text Translator</title>
+
+    <style>
+        body {
+            text-align: center;
+            margin-top: 100px;
+            font-family: Arial, sans-serif;
+            background-color: lightblue;
+        }
+
+        input {
+            width: 350px;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        select {
+            padding: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: darkgreen;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🎤 Speech to Text Translator</h2>
+
+<input type="text" id="output" placeholder="Speech will appear here">
+<br><br>
+
+<select id="language">
+    <option value="ta">Tamil</option>
+    <option value="hi">Hindi</option>
+    <option value="te">Telugu</option>
+    <option value="ml">Malayalam</option>
+    <option value="fr">French</option>
+</select>
+
+<br><br>
+
+<button onclick="startRecording()">Start Recording</button>
+
+<h3>Translated Text:</h3>
+<input type="text" id="translated" placeholder="Translation appears here">
+
+<script>
+function startRecording() {
+
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Please use Google Chrome.");
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+
+    recognition.onstart = function () {
+        document.getElementById("output").value = "Listening...";
+    };
+
+    recognition.onresult = function (event) {
+        const speechText = event.results[0][0].transcript;
+        document.getElementById("output").value = speechText;
+
+        translateText(speechText);
+    };
+
+    recognition.start();
+}
+
+function translateText(text) {
+
+    const targetLang = document.getElementById("language").value;
+
+    fetch("/translate", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            text: text,
+            target: targetLang
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById("translated").value = data.translated;
+    });
+}
+</script>
+
+</body>
+</html>
